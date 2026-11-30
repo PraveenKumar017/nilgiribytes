@@ -8,10 +8,11 @@ import { ProductCard } from "./product-card";
 const CATEGORIES = [
   "All",
   "Varkey",
-  "Salt Biscuit",
-  "Sweet Biscuit",
+  "Biscuit",
   "Combos",
 ];
+
+const BISCUIT_CATEGORIES = ["Salt Biscuit", "Sweet Biscuit"];
 
 type Sort = "featured" | "price-asc" | "price-desc" | "name";
 
@@ -35,7 +36,11 @@ export function ShopBrowser({ catalog, initialCategory }: ShopBrowserProps) {
 
   const items = useMemo(() => {
     let list = allItems.slice();
-    if (category !== "All") {
+    if (category === "Biscuit") {
+      list = list.filter((item) =>
+        BISCUIT_CATEGORIES.includes(item.category)
+      );
+    } else if (category !== "All") {
       list = list.filter((item) => item.category === category);
     }
     if (sort === "price-asc") {

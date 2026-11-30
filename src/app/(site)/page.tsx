@@ -220,7 +220,7 @@ export default async function HomePage() {
 
               @media (min-width: 1024px) {
                 .category-collection .category-grid {
-                  grid-template-columns: repeat(4, minmax(0, 1fr));
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
                   grid-template-rows: auto;
                 }
               }
@@ -256,56 +256,26 @@ export default async function HomePage() {
               <Link
                 className="category-card category-card--light reveal"
                 data-reveal="fade-up"
-                href="/shop?category=Salt%20Biscuit"
+                href="/shop?category=Biscuit"
               >
                 <span className="category-card_index" aria-hidden="true">
                   02
                 </span>
-                  <div className="category-card_media category-card_media--biscuit">
-                    <img
-                      className="category-card_texture"
-                      src="/assets/images/products/Salt%20Biscuit/02_Salt.jpeg"
+                <div className="category-card_media category-card_media--biscuit">
+                  <img
+                    className="category-card_texture"
+                    src="/assets/images/products/Salt%20Biscuit/02_Salt.jpeg"
                     alt=""
                     aria-hidden="true"
                     loading="lazy"
                   />
                 </div>
                 <div className="category-card_body">
-                  <h3 className="category-card_title">Salt Biscuit</h3>
+                  <h3 className="category-card_title">Biscuit</h3>
                   <p className="category-card_text">
-                    Light and easy to enjoy, these biscuits make a wonderful companion. 
+                    Light and crisp biscuits made for everyday tea-time moments - pick your favourite.
                   </p>
-                  <span className="category-card_link">
-                    Shop salt biscuit
-                  </span>
-                </div>
-              </Link>
-
-              <Link
-                className="category-card category-card--light reveal"
-                data-reveal="fade-up"
-                href="/shop?category=Sweet%20Biscuit"
-              >
-                <span className="category-card_index" aria-hidden="true">
-                  03
-                </span>
-                  <div className="category-card_media category-card_media--biscuit">
-                    <img
-                      className="category-card_texture"
-                      src="/assets/images/products/Sweet%20Biscuit/02_Sweet.jpeg"
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="category-card_body">
-                  <h3 className="category-card_title">Sweet Biscuit</h3>
-                  <p className="category-card_text">
-                    Perfect for those little sweet cravings, with your favourite tea or coffee.
-                  </p>
-                  <span className="category-card_link">
-                    Shop sweet biscuit
-                  </span>
+                  <span className="category-card_link">Shop biscuit</span>
                 </div>
               </Link>
 
@@ -315,7 +285,7 @@ export default async function HomePage() {
                 href="/shop/family-combo"
               >
                 <span className="category-card_index" aria-hidden="true">
-                  04
+                  03
                 </span>
                 <div className="category-card_media category-card_media--biscuit">
                   <img
@@ -329,9 +299,9 @@ export default async function HomePage() {
                 <div className="category-card_body">
                   <h3 className="category-card_title">Family Combo</h3>
                   <p className="category-card_text">
-                    A generous 1kg pack of our most-loved varkeys and biscuits.
+                    A generous 1kg pack of our most-loved varkeys.
                   </p>
-                  <span className="category-card_link">Shop Family Combo</span>
+                  <span className="category-card_link">Shop Combo</span>
                 </div>
               </Link>
             </div>
