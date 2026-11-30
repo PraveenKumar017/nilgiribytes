@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getEmailConfig } from "@/lib/email-config";
 
 export const runtime = "nodejs";
 
@@ -14,12 +15,6 @@ const enquirySchema = z.object({
   timeline: z.string().trim().max(120).optional().default(""),
   message: z.string().trim().min(1).max(4000),
 });
-
-const RECIPIENT =
-  process.env.WHOLESALE_ENQUIRY_EMAIL || "praveenkumarsaravanan17@gmail.com";
-const SENDER =
-  process.env.WHOLESALE_FROM_EMAIL ||
-  "Nilgiribytes Website <onboarding@resend.dev>";
 
 function escapeHtml(value: string): string {
   return value.replace(
@@ -47,7 +42,7 @@ function row(label: string, value: string): string {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.RESEND_API_KEY;
+  const { apiKey, from, to } = getEmailConfig();
 
   if (!apiKey) {
     return NextResponse.json(
@@ -126,8 +121,8 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: SENDER,
-        to: [RECIPIENT],
+        from,
+        to: [to],
         reply_to: data.email || undefined,
         subject: `${data.enquiryType} - regarding wholesale`,
         html,

@@ -1142,11 +1142,8 @@ p {
   color: var(--color-cream);
 }
 
-.page-hero--blog {
-  min-height: clamp(26rem, 60vh, 38rem);
-}
-
 .page-hero--shop,
+.page-hero--blog,
 .page-hero--about {
   min-height: calc(100vh - var(--announcement-height, 36px) - var(--header-height, 76px));
   min-height: calc(100svh - var(--announcement-height, 36px) - var(--header-height, 76px));
@@ -1196,6 +1193,7 @@ p {
 }
 
 .page-hero--shop .page-hero_media img,
+.page-hero--blog .page-hero_media img,
 .page-hero--about .page-hero_media img {
   object-position: center;
 }
@@ -1231,6 +1229,7 @@ p {
 }
 
 .page-hero--shop .page-hero_overlay,
+.page-hero--blog .page-hero_overlay,
 .page-hero--about .page-hero_overlay {
   background:
     radial-gradient(ellipse at 50% 50%, rgba(26, 15, 10, 0.45) 0%, rgba(26, 15, 10, 0.22) 65%, rgba(26, 15, 10, 0.55) 100%),
@@ -1238,16 +1237,19 @@ p {
 }
 
 .page-hero--shop .page-hero_title,
+.page-hero--blog .page-hero_title,
 .page-hero--about .page-hero_title {
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7), 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 .page-hero--shop .page-hero_text,
+.page-hero--blog .page-hero_text,
 .page-hero--about .page-hero_text {
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 
 .page-hero--shop .section-kicker,
+.page-hero--blog .section-kicker,
 .page-hero--about .section-kicker {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }

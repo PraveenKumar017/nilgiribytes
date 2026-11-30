@@ -297,12 +297,8 @@
     margin-inline: auto;
   }
 
-  .page-hero--blog {
-    min-height: 0;
-    padding-block: 2.75rem;
-  }
-
   .page-hero--shop,
+  .page-hero--blog,
   .page-hero--about {
     min-height: calc(100vh - var(--announcement-height, 36px) - var(--header-height, 76px));
     min-height: calc(100svh - var(--announcement-height, 36px) - var(--header-height, 76px));

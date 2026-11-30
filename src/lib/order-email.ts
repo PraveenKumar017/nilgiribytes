@@ -1,20 +1,7 @@
 import { formatINR } from "./format";
 import type { PricedOrderLine } from "./order-pricing";
-import {
-  CONTACT_EMAIL,
-  absoluteUrl,
-  PHONE_DISPLAY,
-} from "./site";
-
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const SENDER =
-  process.env.ORDER_FROM_EMAIL ||
-  process.env.WHOLESALE_FROM_EMAIL ||
-  "Nilgiribytes <onboarding@resend.dev>";
-const STORE_EMAIL =
-  process.env.ORDER_NOTIFICATION_EMAIL ||
-  process.env.WHOLESALE_ENQUIRY_EMAIL ||
-  CONTACT_EMAIL;
+import { absoluteUrl, PHONE_DISPLAY } from "./site";
+import { getEmailConfig } from "./email-config";
 
 export type OrderConfirmationEmail = {
   customerName: string;
@@ -286,20 +273,26 @@ export async function sendOrderConfirmationEmail(
   data: OrderConfirmationEmail
 ): Promise<boolean> {
   const customerEmail = data.customerEmail?.trim();
-  if (!customerEmail) {
-    return true;
-  }
+  const { apiKey, from: sender, to: storeEmail } = getEmailConfig();
 
-  if (!RESEND_API_KEY) {
+  if (!apiKey) {
     console.error("Order confirmation email skipped: RESEND_API_KEY is not set.");
     return false;
   }
 
-  const recipients = [customerEmail];
-  const bcc =
-    STORE_EMAIL && STORE_EMAIL !== customerEmail
-      ? [STORE_EMAIL]
+  const toCustomer = customerEmail ? [customerEmail] : [];
+  const bccStore =
+    storeEmail && storeEmail.toLowerCase() !== customerEmail?.toLowerCase()
+      ? [storeEmail]
       : undefined;
+  const recipients = toCustomer.length ? toCustomer : storeEmail ? [storeEmail] : [];
+
+  if (recipients.length === 0) {
+    console.error(
+      `Order ${data.orderNumber} email skipped: no customer or store email configured.`
+    );
+    return false;
+  }
 
   const orderUrl = absoluteUrl(
     `/order-confirmation?order=${encodeURIComponent(
@@ -314,13 +307,13 @@ export async function sendOrderConfirmationEmail(
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: SENDER,
+        from: sender,
         to: recipients,
-        bcc,
+        bcc: bccStore,
         subject: `Order ${data.orderNumber} confirmed - Nilgiribytes`,
         html: buildHtml(data, orderUrl, trackUrl),
         text: buildText(data, orderUrl, trackUrl),
@@ -329,13 +322,20 @@ export async function sendOrderConfirmationEmail(
 
     if (!response.ok) {
       const detail = await response.text();
-      console.error("Order confirmation email failed", response.status, detail);
+      console.error(
+        `Order ${data.orderNumber} confirmation email failed`,
+        response.status,
+        detail
+      );
       return false;
     }
 
     return true;
   } catch (error) {
-    console.error("Order confirmation email request failed", error);
+    console.error(
+      `Order ${data.orderNumber} confirmation email request failed`,
+      error
+    );
     return false;
   }
 }
