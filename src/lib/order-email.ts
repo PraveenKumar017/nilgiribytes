@@ -1,7 +1,8 @@
+import nodemailer from "nodemailer";
 import { formatINR } from "./format";
 import type { PricedOrderLine } from "./order-pricing";
 import { absoluteUrl, PHONE_DISPLAY } from "./site";
-import { getEmailConfig } from "./email-config";
+import { getSmtpConfig } from "./email-config";
 
 export type OrderConfirmationEmail = {
   customerName: string;
@@ -273,23 +274,27 @@ export async function sendOrderConfirmationEmail(
   data: OrderConfirmationEmail
 ): Promise<boolean> {
   const customerEmail = data.customerEmail?.trim();
-  const { apiKey, from: sender, to: storeEmail } = getEmailConfig();
+  const smtp = getSmtpConfig();
 
-  if (!apiKey) {
-    console.error("Order confirmation email skipped: RESEND_API_KEY is not set.");
+  if (!smtp.configured) {
+    console.error("[order-email] SMTP not configured", {
+      hasUser: Boolean(smtp.user),
+      hasPass: Boolean(smtp.pass),
+      hasFrom: Boolean(smtp.from),
+    });
     return false;
   }
 
   const toCustomer = customerEmail ? [customerEmail] : [];
   const bccStore =
-    storeEmail && storeEmail.toLowerCase() !== customerEmail?.toLowerCase()
-      ? [storeEmail]
+    smtp.to && smtp.to.toLowerCase() !== customerEmail?.toLowerCase()
+      ? [smtp.to]
       : undefined;
-  const recipients = toCustomer.length ? toCustomer : storeEmail ? [storeEmail] : [];
+  const recipients = toCustomer.length ? toCustomer : smtp.to ? [smtp.to] : [];
 
   if (recipients.length === 0) {
     console.error(
-      `Order ${data.orderNumber} email skipped: no customer or store email configured.`
+      `[order-email] Order ${data.orderNumber} skipped: no recipient configured.`
     );
     return false;
   }
@@ -304,38 +309,48 @@ export async function sendOrderConfirmationEmail(
   );
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: recipients,
-        bcc: bccStore,
-        subject: `Order ${data.orderNumber} confirmed - Nilgiribytes`,
-        html: buildHtml(data, orderUrl, trackUrl),
-        text: buildText(data, orderUrl, trackUrl),
-      }),
+    console.log("[order-email] Sending confirmation", {
+      orderNumber: data.orderNumber,
+      from: smtp.from,
+      to: recipients,
+      bcc: bccStore,
+      host: smtp.host,
+      port: smtp.port,
+    });
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: { user: smtp.user, pass: smtp.pass },
     });
 
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error(
-        `Order ${data.orderNumber} confirmation email failed`,
-        response.status,
-        detail
-      );
-      return false;
-    }
+    const info = await transporter.sendMail({
+      from: smtp.from,
+      to: recipients,
+      bcc: bccStore,
+      subject: `Order ${data.orderNumber} confirmed - Nilgiribytes`,
+      html: buildHtml(data, orderUrl, trackUrl),
+      text: buildText(data, orderUrl, trackUrl),
+    });
 
+    console.log("[order-email] Sent", {
+      orderNumber: data.orderNumber,
+      messageId: info.messageId,
+      accepted: info.accepted,
+      rejected: info.rejected,
+    });
     return true;
   } catch (error) {
-    console.error(
-      `Order ${data.orderNumber} confirmation email request failed`,
-      error
-    );
+    const err = error as Record<string, unknown>;
+    console.error("[order-email] SMTP send failed", {
+      orderNumber: data.orderNumber,
+      message: err?.message,
+      code: err?.code,
+      command: err?.command,
+      response: err?.response,
+      responseCode: err?.responseCode,
+      raw: error,
+    });
     return false;
   }
 }

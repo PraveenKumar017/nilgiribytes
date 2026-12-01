@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { z } from "zod";
-import { getWholesaleSmtpConfig } from "@/lib/email-config";
+import { getSmtpConfig } from "@/lib/email-config";
 
 export const runtime = "nodejs";
 
@@ -43,7 +43,7 @@ function row(label: string, value: string): string {
 }
 
 export async function POST(request: Request) {
-  const smtp = getWholesaleSmtpConfig();
+  const smtp = getSmtpConfig();
   console.log("[wholesale-enquiry] SMTP config", {
     configured: smtp.configured,
     host: smtp.host,
