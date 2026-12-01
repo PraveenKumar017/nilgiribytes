@@ -2,7 +2,7 @@ import { CONTACT_EMAIL } from "./site";
 
 const DEFAULT_FROM = "Nilgiribytes <onboarding@resend.dev>";
 
-function clean(value?: string | null): string | undefined {
+export function clean(value?: string | null): string | undefined {
   if (!value) return undefined;
   let result = value.trim();
   if (
@@ -32,5 +32,31 @@ export function getEmailConfig() {
       clean(process.env.EMAIL_TO) ||
       clean(process.env.WHOLESALE_ENQUIRY_EMAIL) ||
       CONTACT_EMAIL,
+  };
+}
+
+export function getWholesaleSmtpConfig() {
+  const host = clean(process.env.SMTP_HOST) || "smtp.hostinger.com";
+  const port = Number(clean(process.env.SMTP_PORT) || "465");
+  const user = clean(process.env.SMTP_USER);
+  const pass = clean(process.env.SMTP_PASS);
+  const from =
+    clean(process.env.SMTP_FROM) ||
+    clean(process.env.WHOLESALE_FROM_EMAIL) ||
+    user;
+  const to =
+    clean(process.env.WHOLESALE_ENQUIRY_EMAIL) ||
+    clean(process.env.EMAIL_TO) ||
+    CONTACT_EMAIL;
+
+  return {
+    host,
+    port,
+    secure: port === 465,
+    user,
+    pass,
+    from,
+    to,
+    configured: Boolean(user && pass && from),
   };
 }

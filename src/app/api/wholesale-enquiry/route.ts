@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { z } from "zod";
-import { getEmailConfig } from "@/lib/email-config";
+import { getWholesaleSmtpConfig } from "@/lib/email-config";
 
 export const runtime = "nodejs";
 
@@ -42,9 +43,24 @@ function row(label: string, value: string): string {
 }
 
 export async function POST(request: Request) {
-  const { apiKey, from, to } = getEmailConfig();
+  const smtp = getWholesaleSmtpConfig();
+  console.log("[wholesale-enquiry] SMTP config", {
+    configured: smtp.configured,
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    user: smtp.user,
+    from: smtp.from,
+    to: smtp.to,
+    hasPass: Boolean(smtp.pass),
+  });
 
-  if (!apiKey) {
+  if (!smtp.configured) {
+    console.error("[wholesale-enquiry] SMTP not configured", {
+      hasUser: Boolean(smtp.user),
+      hasPass: Boolean(smtp.pass),
+      hasFrom: Boolean(smtp.from),
+    });
     return NextResponse.json(
       { error: "Email service is not configured." },
       { status: 500 },
@@ -54,12 +70,14 @@ export async function POST(request: Request) {
   let payload: unknown;
   try {
     payload = await request.json();
-  } catch {
+  } catch (error) {
+    console.error("[wholesale-enquiry] Invalid JSON body", error);
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
   const parsed = enquirySchema.safeParse(payload);
   if (!parsed.success) {
+    console.error("[wholesale-enquiry] Validation failed", parsed.error.flatten());
     return NextResponse.json(
       { error: "Please check the enquiry details and try again." },
       { status: 400 },
@@ -67,6 +85,11 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
+  console.log("[wholesale-enquiry] Request validated", {
+    enquiryType: data.enquiryType,
+    name: data.name,
+    hasEmail: Boolean(data.email),
+  });
 
   const rows = [
     row("Enquiry type", data.enquiryType),
@@ -114,34 +137,50 @@ export async function POST(request: Request) {
     .join("\n");
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+    console.log("[wholesale-enquiry] Creating SMTP transporter");
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: {
+        user: smtp.user,
+        pass: smtp.pass,
       },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: data.email || undefined,
-        subject: `${data.enquiryType} - regarding wholesale`,
-        html,
-        text,
-      }),
     });
 
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error("Resend email failed", response.status, detail);
-      return NextResponse.json(
-        { error: "Unable to send the email right now." },
-        { status: 502 },
-      );
-    }
+    console.log("[wholesale-enquiry] Sending mail", {
+      from: smtp.from,
+      to: smtp.to,
+      replyTo: data.email || undefined,
+      subject: `${data.enquiryType} - regarding wholesale`,
+    });
+    const info = await transporter.sendMail({
+      from: smtp.from,
+      to: smtp.to,
+      replyTo: data.email || undefined,
+      subject: `${data.enquiryType} - regarding wholesale`,
+      html,
+      text,
+    });
 
+    console.log("[wholesale-enquiry] Mail sent", {
+      messageId: info.messageId,
+      accepted: info.accepted,
+      rejected: info.rejected,
+      response: info.response,
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Resend request failed", error);
+    const err = error as Record<string, unknown>;
+    console.error("[wholesale-enquiry] SMTP send failed", {
+      message: err?.message,
+      code: err?.code,
+      command: err?.command,
+      response: err?.response,
+      responseCode: err?.responseCode,
+      stack: err?.stack,
+      raw: error,
+    });
     return NextResponse.json(
       { error: "Unable to send the email right now." },
       { status: 502 },
