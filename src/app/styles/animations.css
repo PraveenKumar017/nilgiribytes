@@ -241,6 +241,8 @@ html.js [data-reveal="drop"].is-visible {
   animation: ctaGlowDrift 4s ease-in-out infinite;
 }
 
+html.intro-pending .hero-copy [data-hero-step],
+html.intro-pending .hero-copy .hero-heading .highlight,
 body.is-locked .hero-copy [data-hero-step],
 body.is-locked .hero-copy .hero-heading .highlight {
   animation-play-state: paused;

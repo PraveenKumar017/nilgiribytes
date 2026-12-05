@@ -78,7 +78,10 @@ export function SiteEffects() {
 
   useEffect(() => {
     document.body.dataset.page = pageFor(pathname);
-    document.body.classList.remove("nav-is-open", "is-locked");
+    document.body.classList.remove("nav-is-open");
+    if (!document.documentElement.classList.contains("intro-pending")) {
+      document.body.classList.remove("is-locked");
+    }
     window.setTimeout(() => window.refreshReveals?.(document), 40);
   }, [pathname]);
 

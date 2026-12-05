@@ -1,4 +1,18 @@
+import { join } from "node:path";
 import { CONTACT_EMAIL } from "./site";
+
+let envLoaded = false;
+
+function loadSmtpEnv() {
+  if (envLoaded) return;
+  envLoaded = true;
+  if (typeof process.loadEnvFile !== "function") return;
+  try {
+    process.loadEnvFile(join(process.cwd(), ".env.smtp"));
+  } catch {
+    /* .env.smtp is optional; deployed environments set SMTP_* vars directly */
+  }
+}
 
 export function clean(value?: string | null): string | undefined {
   if (!value) return undefined;
@@ -13,6 +27,7 @@ export function clean(value?: string | null): string | undefined {
 }
 
 export function getSmtpConfig() {
+  loadSmtpEnv();
   const host = clean(process.env.SMTP_HOST) || "smtp.gmail.com";
   const port = Number(clean(process.env.SMTP_PORT) || "465");
   const user = clean(process.env.SMTP_USER);

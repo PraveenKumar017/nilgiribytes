@@ -100,6 +100,8 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+const INTRO_LOCK_SCRIPT = `(function(){try{if(window.location.pathname!=="/")return;var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;var seen=false;try{seen=window.sessionStorage.getItem("veb_intro_seen")==="1";}catch(e){}if(reduce||seen)return;var root=document.documentElement;root.classList.add("intro-pending");window.setTimeout(function(){root.classList.remove("intro-pending");},6000);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -108,7 +110,10 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${inter.variable} ${lora.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_LOCK_SCRIPT }} />
+        {children}
+      </body>
     </html>
   );
 }

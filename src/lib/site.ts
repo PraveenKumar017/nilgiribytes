@@ -66,6 +66,7 @@ export const MAPS_EMBED_URL =
 
 export const INSTAGRAM_URL = "https://www.instagram.com/nilgiri_bytes";
 export const LINKEDIN_URL = "https://www.linkedin.com/company/nilgiri-bytes/";
+export const YOUTUBE_URL = "https://www.youtube.com/@NilgiriBytesOoty";
 
 export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

@@ -20,6 +20,7 @@ export function IntroOverlay() {
     }
     if (reduceMotion || seen) {
       setState("done");
+      document.documentElement.classList.remove("intro-pending");
       return;
     }
     setState("active");
@@ -28,12 +29,14 @@ export function IntroOverlay() {
     return () => {
       window.clearTimeout(timer);
       document.body.classList.remove("is-locked");
+      document.documentElement.classList.remove("intro-pending");
     };
   }, []);
 
   function finish() {
     setState("done");
     document.body.classList.remove("is-locked");
+    document.documentElement.classList.remove("intro-pending");
     try {
       window.sessionStorage.setItem(INTRO_KEY, "1");
     } catch {
