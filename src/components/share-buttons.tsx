@@ -27,7 +27,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       </button>
       <a
         className="article_share_brand article_share_brand--facebook"
-        href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+        href="https://www.facebook.com/share/1CuiKR9Wt6/"
         target="_blank"
         rel="noopener"
         aria-label="Share on Facebook"
