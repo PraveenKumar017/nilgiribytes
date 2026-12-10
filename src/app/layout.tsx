@@ -109,6 +109,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${playfair.variable} ${inter.variable} ${lora.variable}`}
+      suppressHydrationWarning
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: INTRO_LOCK_SCRIPT }} />
