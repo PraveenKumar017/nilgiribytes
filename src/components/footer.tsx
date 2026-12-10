@@ -52,9 +52,6 @@ export function Footer() {
                 <Link href="/track-order">Track order</Link>
               </li>
               <li>
-                <Link href="/admin">Admin</Link>
-              </li>
-              <li>
                 <Link href="/policies/privacy">Privacy policy</Link>
               </li>
               <li>
