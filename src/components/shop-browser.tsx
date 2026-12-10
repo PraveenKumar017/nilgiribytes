@@ -12,8 +12,6 @@ const CATEGORIES = [
   "Combos",
 ];
 
-const BISCUIT_CATEGORIES = ["Salt Biscuit", "Sweet Biscuit"];
-
 type Sort = "featured" | "price-asc" | "price-desc" | "name";
 
 type ShopBrowserProps = {
@@ -36,11 +34,7 @@ export function ShopBrowser({ catalog, initialCategory }: ShopBrowserProps) {
 
   const items = useMemo(() => {
     let list = allItems.slice();
-    if (category === "Biscuit") {
-      list = list.filter((item) =>
-        BISCUIT_CATEGORIES.includes(item.category)
-      );
-    } else if (category !== "All") {
+    if (category !== "All") {
       list = list.filter((item) => item.category === category);
     }
     if (sort === "price-asc") {
