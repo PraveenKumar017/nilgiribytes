@@ -682,6 +682,8 @@ export function ImageField({
       const response = await fetch("/api/admin/upload", {
         method: "POST",
         body,
+        credentials: "same-origin",
+        cache: "no-store",
       });
       const result = (await response.json().catch(() => null)) as
         | { url?: unknown; error?: unknown }
@@ -793,6 +795,8 @@ export function VideoField({
       const response = await fetch("/api/admin/upload", {
         method: "POST",
         body,
+        credentials: "same-origin",
+        cache: "no-store",
       });
       const result = (await response.json().catch(() => null)) as
         | { url?: unknown; error?: unknown }
@@ -912,6 +916,8 @@ export function ImagesField({
       const response = await fetch("/api/admin/upload", {
         method: "POST",
         body,
+        credentials: "same-origin",
+        cache: "no-store",
       });
       const result = (await response.json().catch(() => null)) as
         | { url?: unknown; error?: unknown }
@@ -1506,6 +1512,8 @@ export function BlocksEditor({ defaultBlocks }: { defaultBlocks: BlogBlock[] }) 
       const response = await fetch("/api/admin/upload", {
         method: "POST",
         body,
+        credentials: "same-origin",
+        cache: "no-store",
       });
       const result = (await response.json().catch(() => null)) as
         | { url?: unknown; error?: unknown }
